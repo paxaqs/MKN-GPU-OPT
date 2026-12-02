@@ -13,6 +13,7 @@ from dataclasses import replace
 import torch
 
 from .benchmark import measure_variant
+from .check_quality import check
 from .data import load_frames
 from .model import vehicle_class_ids
 from .pipelines import ALL_VARIANTS, BASELINE, V5
@@ -181,6 +182,12 @@ def main():
     with open(f"{args.out}/summary.md", "w", encoding="utf-8") as f:
         f.write(text + "\n")
     print("\n" + "=" * 70 + "\n" + text)
+
+    # Регрессионная проверка качества (те же пороги, что и в GitHub Actions)
+    problems = check([{k: ("" if v is None else str(v)) for k, v in r.items()} for r in rows])
+    print("\nПроверка качества:", "пройдена" if not problems else "НЕ пройдена")
+    for line in problems:
+        print("  -", line)
 
 
 if __name__ == "__main__":
